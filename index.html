@@ -1919,6 +1919,10 @@ video {
     }
 
 }
+/* HIDE ANTI-SPAM FIELD */
+.hidden-field {
+    display: none !important;
+}
 </style>
 </head>
 
@@ -2657,7 +2661,22 @@ video {
 
         <!-- CONTACT FORM -->
 
-        <form class="contact-form" id="contactForm">
+        <form
+    class="contact-form"
+    id="contactForm"
+    name="portfolio-contact"
+    method="POST"
+    data-netlify="true"
+    netlify-honeypot="bot-field"
+>
+<input type="hidden" name="form-name" value="portfolio-contact">
+
+<div class="hidden-field">
+    <label>
+        Leave this field empty:
+        <input name="bot-field" type="text">
+    </label>
+</div>
 
             <div class="form-heading">
                 <span>START A CONVERSATION</span>
@@ -2667,15 +2686,13 @@ video {
 
             <div class="input-group">
 
-                <label for="visitorName">YOUR NAME</label>
-
-                <input
-                    type="text"
-                    id="visitorName"
-                    placeholder="Enter your name"
-                    required
-                >
-
+               <input
+    type="text"
+    id="visitorName"
+    name="name"
+    placeholder="Enter your name"
+    required
+>
             </div>
 
 
@@ -2684,12 +2701,12 @@ video {
                 <label for="visitorEmail">EMAIL ADDRESS</label>
 
                 <input
-                    type="email"
-                    id="visitorEmail"
-                    placeholder="Enter your email"
-                    required
-                >
-
+    type="email"
+    id="visitorEmail"
+    name="email"
+    placeholder="Enter your email"
+    required
+>
             </div>
 
 
@@ -2697,7 +2714,7 @@ video {
 
                 <label for="projectType">PROJECT TYPE</label>
 
-                <select id="projectType" required>
+                <select id="projectType" name="project" required></select>
 
                     <option value="">Select a project type</option>
                     <option>Business Website</option>
@@ -2717,11 +2734,12 @@ video {
                 <label for="visitorMessage">TELL ME ABOUT YOUR PROJECT</label>
 
                 <textarea
-                    id="visitorMessage"
-                    rows="4"
-                    placeholder="Describe your idea..."
-                    required
-                ></textarea>
+    id="visitorMessage"
+    name="message"
+    rows="4"
+    placeholder="Describe your idea..."
+    required
+></textarea>
 
             </div>
 
@@ -2888,42 +2906,54 @@ const skillObserver = new IntersectionObserver((entries) => {
 }, { threshold: 0.2 });
 
 skillObserver.observe(skillSection);
-/* CONTACT FORM */
+/* NETLIFY CONTACT FORM */
 
 const contactForm = document.getElementById("contactForm");
 
-contactForm.addEventListener("submit", function(event) {
+contactForm.addEventListener("submit", async function(event) {
 
     event.preventDefault();
 
-    const name = document.getElementById("visitorName").value.trim();
+    const submitButton = contactForm.querySelector(".send-button");
+    const formNote = document.getElementById("formNote");
 
-    const email = document.getElementById("visitorEmail").value.trim();
+    submitButton.disabled = true;
+    submitButton.textContent = "SENDING...";
 
-    const project = document.getElementById("projectType").value;
+    const formData = new FormData(contactForm);
 
-    const message = document.getElementById("visitorMessage").value.trim();
+    try {
 
-    const subject = encodeURIComponent(
-        "New Portfolio Enquiry - " + project
-    );
+        const response = await fetch("/", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/x-www-form-urlencoded"
+            },
+            body: new URLSearchParams(formData).toString()
+        });
 
-    const body = encodeURIComponent(
-        "Hello MACCAIN,\n\n" +
-        "Name: " + name + "\n" +
-        "Email: " + email + "\n" +
-        "Project Type: " + project + "\n\n" +
-        "Project Details:\n" + message
-    );
+        if (!response.ok) {
+            throw new Error("Submission failed");
+        }
 
-    const emailAddress = "Emmzycruizemem@gmail.com";
+        formNote.textContent = "SUCCESS! Your enquiry has been received.";
+        formNote.style.color = "#ff7138";
 
-    window.location.href =
-        "mailto:" + emailAddress +
-        "?subject=" + subject +
-        "&body=" + body;
+        contactForm.reset();
+
+    } catch (error) {
+
+        formNote.textContent = "Something went wrong. Please try again.";
+        formNote.style.color = "#ff5555";
+
+    }
+
+    submitButton.disabled = false;
+    submitButton.innerHTML = 'SEND MESSAGE <span>↗</span>';
 
 });
+
+
 /* ============================= */
 /* FINAL WEBSITE INTERACTIONS */
 /* ============================= */
